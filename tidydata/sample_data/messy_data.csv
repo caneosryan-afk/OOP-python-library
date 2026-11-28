@@ -1,0 +1,31 @@
+employee_id,name,age,gender,city,department,salary,years_experience,performance_score,email
+1001,Juan Dela Cruz,28,Male,Cagayan de Oro,IT,35000,4,4.2,juan.delacruz@email.com
+1002,  maria santos ,34,Female,cagayan de oro,Finance,42000,8,3.9,maria.santos@email.com
+1003,PEDRO REYES,,Male,Davao City,HR,28000,2,3.5,pedro.reyes@email.com
+1004,Ana Lim,25,female,Manila,IT,,1,4.8,ana.lim@email.com
+1005,Jose Garcia,41,Male,  Cebu City,Marketing,51000,15,,jose.garcia@email.com
+1006,Liza Mendoza,29,F,manila ,it,38000,5,4.0,LIZA.MENDOZA@EMAIL.COM
+1007,Carlo Bautista,250,Male,Iligan City,Finance,40000,6,3.7,carlo.bautista@email.com
+1008,Grace Tan,31,Female,Cagayan De Oro,HR,30000,,4.1,grace.tan@email.com
+1009,Mark Villanueva,27,Male,Davao City,IT,9500000,3,3.8,mark.villanueva@email.com
+1010,Joy Ramos,,Female,MANILA,Marketing,45000,7,4.5,joy.ramos@email.com
+1001,Juan Dela Cruz,28,Male,Cagayan de Oro,IT,35000,4,4.2,juan.delacruz@email.com
+1011,Rico Aquino,38,M,Cebu City,Finance,47000,-3,3.2,rico.aquino@email.com
+1012,Kristine Flores,26,Female,iligan city,  Marketing ,33000,2,47,kristine.flores@email.com
+1013,N/A,30,Male,Butuan City,IT,36000,4,3.6,
+1014,Ella Navarro,33,,Cagayan de Oro,HR,31000,6,4.3,ella.navarro@email.com
+1015,Paolo Castillo,45,Male,Davao City,Finance,62000,20,4.0,paolo.castillo@email.com
+1016,  Bea Morales,24,Female,Manila,it,29000,0,3.4,bea.morales@email.com
+1017,Ramon Cruz,52,Male,cebu city,Marketing,,25,3.9,ramon.cruz@email.com
+1018,Cathy Ong,-5,Female,Iligan City,Finance,39000,5,4.4,cathy.ong@email.com
+1004,Ana Lim,25,female,Manila,IT,,1,4.8,ana.lim@email.com
+1019,Nico Torres,36,Male,Cagayan  de Oro,IT,44000,10,3.1,nico.torres@email.com
+1020,Sheila Diaz,29,Female,Butuan City,HR,,4,4.6,sheila.diaz@email.com
+1021,Allan Pascual,40,male,Davao City,Finance,55000,14,0.5,allan.pascual@email.com
+1022,Mia Gonzales,27,Female,MANILA,Marketing,37000,3,4.2,mia.gonzales@email.com
+1023,Leo Fernandez,,Male,Cebu City,IT,41000,7,3.8,leo.fernandez@email.com
+1006,Liza Mendoza,29,F,manila ,it,38000,5,4.0,LIZA.MENDOZA@EMAIL.COM
+1024,Tess Salazar,35,Female,  Iligan City  ,hr,32000,9,,tess.salazar@email.com
+1025,Benjie Lopez,31,Male,Cagayan de Oro,Finance,43000,6,3.9,benjie.lopez@email.com
+1026,Rose Domingo,23,Female,Butuan city,IT,27000,1,4.7,rose.domingo@email.com
+1027,Dennis Uy,48,Male,Davao City,Marketing,1200,18,3.3,dennis.uy@email.com
