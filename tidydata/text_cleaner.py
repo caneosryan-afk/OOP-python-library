@@ -1,199 +1,172 @@
+"""Text data cleaning tools for TidyData."""
+
 import re
 import unicodedata
-from abc import ABC, abstractmethod
+import pandas as pd
+
+from .base_cleaner import BaseCleaner
 
 
 class CleaningConfig:
-    _DEFAULTS = {
-        "lowercase": True,
-        "remove_punctuation": True,
-        "remove_digits": False,
-        "strip_accents": False,
-        "remove_extra_spaces": True,
-        "remove_empty": True,
-    }
+    """Configuration settings for text cleaning."""
 
-    def __init__(self, **options):
-        self._options = dict(self._DEFAULTS)
-        for name, value in options.items():
-            self.set(name, value)
+    def __init__(
+        self,
+        lowercase=True,
+        remove_punctuation=True,
+        remove_digits=False,
+        strip_accents=False,
+        remove_extra_spaces=True,
+        remove_empty=True,
+    ):
+        self.lowercase = lowercase
+        self.remove_punctuation = remove_punctuation
+        self.remove_digits = remove_digits
+        self.strip_accents = strip_accents
+        self.remove_extra_spaces = remove_extra_spaces
+        self.remove_empty = remove_empty
 
-    def get(self, name):
-        if name not in self._options:
-            raise KeyError(f"Unknown option: {name!r}")
-        return self._options[name]
+    def get(self, key):
+        if not hasattr(self, key):
+            raise KeyError(f"Unknown configuration: {key}")
+        return getattr(self, key)
 
-    def set(self, name, value):
-        if name not in self._options:
-            raise KeyError(f"Unknown option: {name!r}")
-        if not isinstance(value, bool):
-            raise TypeError(f"Option {name!r} must be a bool")
-        self._options[name] = value
-
-    def __repr__(self):
-        return f"CleaningConfig({self._options})"
-
-    def __eq__(self, other):
-        if not isinstance(other, CleaningConfig):
-            return NotImplemented
-        return self._options == other._options
-
-
-class CleaningReport:
-    def __init__(self):
-        self._original_count = 0
-        self._final_count = 0
-        self._empty_removed = 0
-        self._duplicates_removed = 0
-
-    @property
-    def original_count(self):
-        return self._original_count
-
-    @property
-    def final_count(self):
-        return self._final_count
-
-    @property
-    def empty_removed(self):
-        return self._empty_removed
-
-    @property
-    def duplicates_removed(self):
-        return self._duplicates_removed
-
-    def start(self, original_count):
-        self._original_count = original_count
-        self._final_count = original_count
-        self._empty_removed = 0
-        self._duplicates_removed = 0
-
-    def add_empty(self, n):
-        self._empty_removed += n
-        self._final_count -= n
-
-    def add_duplicates(self, n):
-        self._duplicates_removed += n
-        self._final_count -= n
+    def set(self, key, value):
+        if not hasattr(self, key):
+            raise KeyError(f"Unknown configuration: {key}")
+        setattr(self, key, value)
 
     def __repr__(self):
         return (
-            f"CleaningReport(original={self._original_count}, "
-            f"final={self._final_count}, empty_removed={self._empty_removed}, "
-            f"duplicates_removed={self._duplicates_removed})"
+            f"CleaningConfig(lowercase={self.lowercase}, "
+            f"remove_punctuation={self.remove_punctuation}, "
+            f"remove_digits={self.remove_digits})"
         )
 
-
-class BaseCleaner(ABC):
-    def __init__(self, data=None):
-        self._data = []
-        self.data = data if data is not None else []
-
-    @property
-    def data(self):
-        return list(self._data)
-
-    @data.setter
-    def data(self, values):
-        values = list(values)
-        if not all(isinstance(v, str) for v in values):
-            raise TypeError("All items must be strings")
-        self._data = values
-
-    @abstractmethod
-    def clean(self):
-        pass
-
-    def __len__(self):
-        return len(self._data)
-
-    def __iter__(self):
-        return iter(self._data)
-
-    def __getitem__(self, index):
-        return self._data[index]
-
-    def __repr__(self):
-        return f"{type(self).__name__}(n_items={len(self._data)})"
-
     def __eq__(self, other):
-        if not isinstance(other, BaseCleaner):
-            return NotImplemented
-        return self._data == other._data
+        if not isinstance(other, CleaningConfig):
+            return False
 
-    def __lt__(self, other):
-        if not isinstance(other, BaseCleaner):
-            return NotImplemented
-        return len(self) < len(other)
+        return self.__dict__ == other.__dict__
 
 
 class TextCleaner(BaseCleaner):
-    def __init__(self, data=None, config=None):
-        super().__init__(data)
+    """Clean text columns in a pandas DataFrame."""
+
+    def __init__(self, config=None):
+        super().__init__()
         self._config = config if config is not None else CleaningConfig()
-        self._report = CleaningReport()
 
     @property
     def config(self):
         return self._config
 
-    @property
-    def report(self):
-        return self._report
-
     def standardize_text(self, text):
-        if not isinstance(text, str):
-            raise TypeError("text must be a string")
-        cfg = self._config
-        text = unicodedata.normalize("NFKC", text)
-        if cfg.get("strip_accents"):
-            decomposed = unicodedata.normalize("NFKD", text)
-            text = "".join(c for c in decomposed if not unicodedata.combining(c))
-        if cfg.get("lowercase"):
+        """Standardize a single text value."""
+
+        if pd.isna(text):
+            return text
+
+        text = str(text)
+
+        if self._config.strip_accents:
+            text = unicodedata.normalize("NFKD", text)
+            text = "".join(
+                char for char in text
+                if not unicodedata.combining(char)
+            )
+
+        if self._config.lowercase:
             text = text.lower()
-        if cfg.get("remove_punctuation"):
-            text = re.sub(r"[^\w\s]|_", "", text)
-        if cfg.get("remove_digits"):
+
+        if self._config.remove_punctuation:
+            text = "".join(
+                char for char in text
+                if not unicodedata.category(char).startswith("P")
+            )
+
+        if self._config.remove_digits:
             text = re.sub(r"\d+", "", text)
-        if cfg.get("remove_extra_spaces"):
-            text = re.sub(r"\s+", " ", text)
-        return text.strip()
 
-    def remove_duplicates(self, case_sensitive=True):
-        seen = set()
-        unique = []
-        for item in self._data:
-            key = item if case_sensitive else item.lower()
-            if key not in seen:
-                seen.add(key)
-                unique.append(item)
-        self._report.add_duplicates(len(self._data) - len(unique))
-        self._data = unique
-        return list(unique)
+        if self._config.remove_extra_spaces:
+            text = " ".join(text.split())
 
-    def clean(self):
-        self._report.start(len(self._data))
-        standardized = [self.standardize_text(t) for t in self._data]
-        if self._config.get("remove_empty"):
-            kept = [t for t in standardized if t]
-            self._report.add_empty(len(standardized) - len(kept))
-            standardized = kept
-        self._data = standardized
-        return self.remove_duplicates(case_sensitive=True)
+        return text
+
+    def clean(self, columns=None):
+        """Clean selected text columns or all text columns."""
+
+        self._check_loaded()
+
+        if columns is None:
+            columns = self._data.select_dtypes(
+                include=["object", "string"]
+            ).columns.tolist()
+        elif isinstance(columns, str):
+            columns = [columns]
+
+        for column in columns:
+            if column not in self._data.columns:
+                raise KeyError(f"Column '{column}' does not exist.")
+
+            if not (
+                pd.api.types.is_object_dtype(self._data[column])
+                or pd.api.types.is_string_dtype(self._data[column])
+            ):
+                raise TypeError(
+                    f"Column '{column}' must contain text data."
+                )
+
+            self._data[column] = self._data[column].apply(
+                self.standardize_text
+            )
+
+        if self._config.remove_empty and columns:
+            empty_rows = self._data[columns].apply(
+                lambda col: col.astype("string").str.strip().eq("")
+            ).fillna(False).all(axis=1)
+
+            removed = int(empty_rows.sum())
+
+            if removed:
+                self._data = self._data.loc[~empty_rows].copy()
+                self.log_change(
+                    f"Removed {removed} rows with empty text values"
+                )
+
+        self.log_change(
+            f"Text cleaning completed on {len(columns)} column(s)"
+        )
+
+        return self.get_data()
+
+    def remove_duplicates(self, columns=None):
+        """Remove rows with duplicate values in selected columns."""
+
+        self._check_loaded()
+
+        before = len(self._data)
+
+        self._data = self._data.drop_duplicates(
+            subset=columns
+        ).copy()
+
+        removed = before - len(self._data)
+
+        self.log_change(
+            f"Removed {removed} duplicate row(s)"
+        )
+
+        return self.get_data()
 
 
 class StrictTextCleaner(TextCleaner):
+    """Text cleaner that also removes single-character words."""
+
     def standardize_text(self, text):
         text = super().standardize_text(text)
-        return " ".join(w for w in text.split() if len(w) > 1)
 
+        if pd.isna(text):
+            return text
 
-if __name__ == "__main__":
-    raw = ["  Hello, World!!  ", "hello world", "   ", "Python   is GREAT!!!", "python is great"]
-
-    tc = TextCleaner(raw)
-    print(tc.standardize_text("  Hello, World!!  "))
-    print(tc.clean())
-    print(tc.report)
-
-    print(StrictTextCleaner(["I am a Data Scientist"]).clean())
+        return re.sub(r"\b\w\b", "", text).strip()
