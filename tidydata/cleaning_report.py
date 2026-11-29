@@ -34,15 +34,13 @@ class CleaningReport:
     def __init__(self, dataset_name="dataset"):
         """Create an empty report with no cleaners attached."""
         self._dataset_name = None
-        self.dataset_name = dataset_name   # goes through the validating setter
-        self._cleaners = []                # private: attached cleaner objects
-        self._notes = []                   # private: messages added with add_note()
-        self._before = None                # private: snapshot of the raw data
-        self._after = None                 # private: snapshot of the cleaned data
+        self.dataset_name = dataset_name   
+        self._cleaners = []                
+        self._notes = []                   
+        self._before = None                
+        self._after = None                 
 
-    # ---------------------------------------------------------------
-    # Accessors (encapsulation)
-    # ---------------------------------------------------------------
+    
     @property
     def dataset_name(self):
         """str: Label for the dataset. Cannot be empty."""
@@ -74,9 +72,7 @@ class CleaningReport:
         """dict | None: Snapshot taken by snapshot_after()."""
         return None if self._after is None else dict(self._after)
 
-    # ---------------------------------------------------------------
-    # Building the report
-    # ---------------------------------------------------------------
+   
     def add_cleaner(self, cleaner):
         """Attach a cleaner so its changes appear in the report.
 
@@ -159,9 +155,7 @@ class CleaningReport:
         """
         self._after = self._snapshot(self._to_dataframe_source(data))
 
-    # ---------------------------------------------------------------
-    # Reading the report
-    # ---------------------------------------------------------------
+    
     def get_entries(self):
         """Return every change message, labelled with where it came from.
 
@@ -214,9 +208,7 @@ class CleaningReport:
                                               - self._after["missing_values"])
         return result
 
-    # ---------------------------------------------------------------
-    # Exporting
-    # ---------------------------------------------------------------
+    
     def to_dataframe(self):
         """Return the change log as a DataFrame.
 
@@ -269,9 +261,7 @@ class CleaningReport:
         self._before = None
         self._after = None
 
-    # ---------------------------------------------------------------
-    # Dunder methods
-    # ---------------------------------------------------------------
+    
     def __repr__(self):
         """Return a short, unambiguous description for debugging."""
         return (f"CleaningReport(dataset_name={self._dataset_name!r}, "
