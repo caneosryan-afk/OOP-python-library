@@ -1,31 +1,29 @@
-"""Demonstration of the TidyData library."""
-
-from pathlib import Path
-
 from tidydata import (
     NumericCleaner,
     TextCleaner,
     CleaningReport,
 )
 
+# Numeric cleaning
+numeric = NumericCleaner()
+numeric.load("sample_data/messy_data.csv")
+numeric.clean()
 
-def main():
-    # Locate the sample dataset
-    data_path = Path(__file__).parent / "sample_data" / "messy_data.csv"
+# Text cleaning
+text = TextCleaner()
+text.load("sample_data/messy_data.csv")
+text.clean()
 
-    # Initialize the cleaners
-    numeric_cleaner = NumericCleaner()
-    text_cleaner = TextCleaner()
+# Cleaning report
+report = CleaningReport("messy_data")
+report.add_cleaner(numeric)
+report.add_cleaner(text)
 
-    # Initialize the cleaning report
-    report = CleaningReport(dataset_name="messy_data.csv")
+print("Numeric Data:")
+print(numeric.get_data())
 
-    # TODO: Load the dataset
-    # TODO: Apply numeric cleaning
-    # TODO: Apply text cleaning
-    # TODO: Add cleaners to the report
-    # TODO: Display the cleaning results and report
+print("\nText Data:")
+print(text.get_data())
 
-
-if __name__ == "__main__":
-    main()
+print("\nCleaning Report:")
+print(report.summary())
