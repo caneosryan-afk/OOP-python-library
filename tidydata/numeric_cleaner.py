@@ -1,5 +1,5 @@
 
-"""Numeric data cleaning tools for TidyData."""
+"""Numeric data cleaning tools for TidyClean."""
 
 import pandas as pd
 
@@ -105,30 +105,104 @@ class NumericCleaner(BaseCleaner):
             | (self._data[column] > upper_bound)
         ).fillna(False)
 
-        self.log_change(
-            f"Detected {int(outliers.sum())} outliers "
-            f"in column '{column}'"
-        )
-
         return outliers
 
-    def clean(self):
+    def remove_negatives(self, columns):
         """
-        Fill missing numerical values and detect outliers.
+        Turn negative values into missing values.
+
+        Args:
+            columns (list[str]): Columns that must not contain negatives.
+
+        Returns:
+            int: How many negative values were removed.
+
+        Raises:
+            KeyError: If a column does not exist.
+        """
+        self._check_loaded()
+        total = 0
+        for column in columns:
+            if column not in self._data.columns:
+                raise KeyError(f"Column '{column}' does not exist.")
+            mask = self._data[column] < 0
+            total += int(mask.sum())
+            self._data.loc[mask, column] = float("nan")
+        self.log_change(
+            f"Removed {total} negative value(s) from {list(columns)}"
+        )
+        return total
+
+    def handle_outliers(self, column, strategy="clip"):
+        """
+        Fix outliers found with the IQR method.
+
+        Args:
+            column (str): Name of the numerical column.
+            strategy (str): 'clip' (cap them at the IQR limits), 'nan'
+                (turn them into missing values so they can be filled
+                later), or 'drop' (remove the rows).
+
+        Returns:
+            int: How many outliers were handled.
+
+        Raises:
+            ValueError: If the strategy is not supported.
+        """
+        if strategy not in ("nan", "clip", "drop"):
+            raise ValueError("Strategy must be 'nan', 'clip', or 'drop'.")
+
+        mask = self.detect_outliers(column)
+        count = int(mask.sum())
+
+        if count:
+            if strategy == "nan":
+                self._data.loc[mask, column] = float("nan")
+            elif strategy == "clip":
+                values = self._data[column].dropna()
+                q1, q3 = values.quantile(0.25), values.quantile(0.75)
+                iqr = q3 - q1
+                self._data[column] = self._data[column].clip(
+                    q1 - 1.5 * iqr, q3 + 1.5 * iqr
+                )
+            else:
+                self._data = self._data.loc[~mask].copy()
+
+        self.log_change(
+            f"Handled {count} outliers in column '{column}' using {strategy}"
+        )
+        return count
+
+    def clean(self, fill_strategy="median", outlier_strategy="clip", non_negative=None):
+        """
+        Fix impossible values and outliers, then fill missing numerical values.
+
+        Outliers are handled first so that extreme values do not distort
+        the mean or median used to fill the gaps.
+
+        Args:
+            fill_strategy (str): 'mean', 'median', or 'drop'.
+            outlier_strategy (str): 'nan', 'clip', or 'drop'.
+            non_negative (list[str], optional): Columns that cannot be
+                negative (e.g. age). Negative values become missing and
+                are then filled.
 
         Returns:
             pandas.DataFrame: The cleaned DataFrame.
         """
         self._check_loaded()
 
-        self.fill_missing(strategy="mean")
+        if non_negative:
+            self.remove_negatives(non_negative)
 
         numeric_columns = self._data.select_dtypes(
             include="number"
         ).columns
 
         for column in numeric_columns:
-            self.detect_outliers(column)
+            self.handle_outliers(column, strategy=outlier_strategy)
+
+        self.fill_missing(strategy=fill_strategy)
 
         self.log_change("Numeric cleaning completed")
 
