@@ -1,4 +1,4 @@
-"""TidyData: A library for cleaning messy datasets."""
+"""TidyClean: A library for cleaning messy datasets."""
 
 from .base_cleaner import BaseCleaner
 from .numeric_cleaner import NumericCleaner
