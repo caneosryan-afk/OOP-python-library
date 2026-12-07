@@ -75,17 +75,25 @@ report.show()
 ```
 OOP-python-library/
 ├── README.md
+├── LICENSE
+├── setup.py
 ├── requirements.txt
-├── main.py
-├── tidydata/
+├── requirements-dev.txt
+├── demo.py
+├── tidyclean/
 │   ├── __init__.py
 │   ├── base_cleaner.py
 │   ├── numeric_cleaner.py
 │   ├── text_cleaner.py
-│   └── report.py
+│   └── cleaning_report.py
 ├── sample_data/
 │   └── messy_data.csv
 └── tests/
+    ├── conftest.py
+    ├── test_base_cleaner.py
+    ├── test_numeric_cleaner.py
+    ├── test_text_cleaner.py
+    └── test_report.py
 ```
 
 ---
