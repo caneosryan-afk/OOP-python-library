@@ -13,18 +13,21 @@ class CleaningConfig:
     def __init__(
         self,
         lowercase=True,
-        remove_punctuation=True,
+        remove_punctuation=False,
         remove_digits=False,
         strip_accents=False,
         remove_extra_spaces=True,
-        remove_empty=True,
+        fix_spelling=False,
+        corrections=None,
     ):
         self.lowercase = lowercase
         self.remove_punctuation = remove_punctuation
         self.remove_digits = remove_digits
         self.strip_accents = strip_accents
         self.remove_extra_spaces = remove_extra_spaces
-        self.remove_empty = remove_empty
+        self.fix_spelling = fix_spelling
+        # Extra word fixes, e.g. {"managr": "manager"}. Used with fix_spelling.
+        self.corrections = dict(corrections) if corrections else {}
 
     def get(self, key):
         if not hasattr(self, key):
@@ -40,7 +43,8 @@ class CleaningConfig:
         return (
             f"CleaningConfig(lowercase={self.lowercase}, "
             f"remove_punctuation={self.remove_punctuation}, "
-            f"remove_digits={self.remove_digits})"
+            f"remove_digits={self.remove_digits}, "
+            f"fix_spelling={self.fix_spelling})"
         )
 
     def __eq__(self, other):
@@ -88,10 +92,54 @@ class TextCleaner(BaseCleaner):
         if self._config.remove_digits:
             text = re.sub(r"\d+", "", text)
 
+        if self._config.fix_spelling:
+            text = self.correct_spelling(text)
+
         if self._config.remove_extra_spaces:
             text = " ".join(text.split())
 
         return text
+
+    def correct_spelling(self, text):
+        """Fix spelling word by word.
+
+        Words in config.corrections are replaced first. If the optional
+        ``pyspellchecker`` package is installed, remaining unknown words
+        are corrected too. Words containing digits or "@" (ids, emails)
+        are left alone.
+
+        Args:
+            text (str): Text to correct.
+
+        Returns:
+            str: The corrected text.
+        """
+        if pd.isna(text):
+            return text
+
+        checker = self._get_spellchecker()
+        fixed = []
+        for word in str(text).split():
+            key = word.lower()
+            if key in self._config.corrections:
+                fixed.append(self._config.corrections[key])
+            elif checker is None or not word.isalpha():
+                fixed.append(word)
+            elif key in checker:
+                fixed.append(word)
+            else:
+                fixed.append(checker.correction(key) or word)
+        return " ".join(fixed)
+
+    def _get_spellchecker(self):
+        """Return a SpellChecker if pyspellchecker is installed, else None."""
+        if not hasattr(self, "_spellchecker"):
+            try:
+                from spellchecker import SpellChecker
+                self._spellchecker = SpellChecker()
+            except ImportError:
+                self._spellchecker = None
+        return self._spellchecker
 
     def clean(self, columns=None):
         """Clean selected text columns or all text columns."""
@@ -121,40 +169,8 @@ class TextCleaner(BaseCleaner):
                 self.standardize_text
             )
 
-        if self._config.remove_empty and columns:
-            empty_rows = self._data[columns].apply(
-                lambda col: col.astype("string").str.strip().eq("")
-            ).fillna(False).all(axis=1)
-
-            removed = int(empty_rows.sum())
-
-            if removed:
-                self._data = self._data.loc[~empty_rows].copy()
-                self.log_change(
-                    f"Removed {removed} rows with empty text values"
-                )
-
         self.log_change(
             f"Text cleaning completed on {len(columns)} column(s)"
-        )
-
-        return self.get_data()
-
-    def remove_duplicates(self, columns=None):
-        """Remove rows with duplicate values in selected columns."""
-
-        self._check_loaded()
-
-        before = len(self._data)
-
-        self._data = self._data.drop_duplicates(
-            subset=columns
-        ).copy()
-
-        removed = before - len(self._data)
-
-        self.log_change(
-            f"Removed {removed} duplicate row(s)"
         )
 
         return self.get_data()

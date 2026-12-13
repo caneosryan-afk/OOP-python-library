@@ -7,6 +7,7 @@ from .text_cleaner import (
     StrictTextCleaner,
     CleaningConfig,
 )
+from .row_filter import RowFilter
 from .cleaning_report import CleaningReport
 
 __all__ = [
@@ -15,5 +16,6 @@ __all__ = [
     "TextCleaner",
     "StrictTextCleaner",
     "CleaningConfig",
+    "RowFilter",
     "CleaningReport",
 ]
