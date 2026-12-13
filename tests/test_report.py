@@ -7,8 +7,8 @@ import pandas as pd
 import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from tidydata.base_cleaner import BaseCleaner          # noqa: E402
-from tidydata.cleaning_report import CleaningReport    # noqa: E402
+from tidyclean.base_cleaner import BaseCleaner          # noqa: E402
+from tidyclean.cleaning_report import CleaningReport    # noqa: E402
 
 DATA = os.path.join(os.path.dirname(__file__), "..", "sample_data", "messy_data.csv")
 
