@@ -119,3 +119,4 @@ class RowFilter(BaseCleaner):
             if column not in self._data.columns:
                 raise KeyError(f"Column '{column}' does not exist.")
         return list(columns)
+
