@@ -186,3 +186,7 @@ class StrictTextCleaner(TextCleaner):
             return text
 
         return re.sub(r"\b\w\b", "", text).strip()
+        if pd.isna(text):
+            return text
+
+        return re.sub(r"\b\w\b", "", text).strip()
