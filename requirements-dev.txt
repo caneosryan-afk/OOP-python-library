@@ -1,1 +1,2 @@
-pandas>=2.0.0
+-r requirements.txt
+pytest>=7.0
