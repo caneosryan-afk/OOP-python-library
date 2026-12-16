@@ -1,4 +1,4 @@
-"""Text data cleaning tools for TidyData."""
+"""Text data cleaning tools for TidyClean."""
 
 import re
 import unicodedata
@@ -8,7 +8,13 @@ from .base_cleaner import BaseCleaner
 
 
 class CleaningConfig:
-    """Configuration settings for text cleaning."""
+    """Configuration settings for text cleaning.
+
+    value_maps unifies different spellings of the same category. It is
+    applied AFTER the text is standardized, so write the keys the way the
+    cleaned text will look (lowercase by default), e.g.
+    {"gender": {"f": "female", "m": "male"}}.
+    """
 
     def __init__(
         self,
@@ -19,6 +25,7 @@ class CleaningConfig:
         remove_extra_spaces=True,
         fix_spelling=False,
         corrections=None,
+        value_maps=None,
     ):
         self.lowercase = lowercase
         self.remove_punctuation = remove_punctuation
@@ -28,6 +35,12 @@ class CleaningConfig:
         self.fix_spelling = fix_spelling
         # Extra word fixes, e.g. {"managr": "manager"}. Used with fix_spelling.
         self.corrections = dict(corrections) if corrections else {}
+        # Per-column category fixes, e.g. {"gender": {"f": "female"}}.
+        self.value_maps = (
+            {col: dict(mapping) for col, mapping in value_maps.items()}
+            if value_maps
+            else {}
+        )
 
     def get(self, key):
         if not hasattr(self, key):
@@ -169,6 +182,16 @@ class TextCleaner(BaseCleaner):
                 self.standardize_text
             )
 
+            mapping = self._config.value_maps.get(column)
+            if mapping:
+                self._data[column] = self._data[column].apply(
+                    lambda value: value if pd.isna(value)
+                    else mapping.get(value, value)
+                )
+                self.log_change(
+                    f"Unified values in column '{column}' using value_maps"
+                )
+
         self.log_change(
             f"Text cleaning completed on {len(columns)} column(s)"
         )
@@ -177,7 +200,13 @@ class TextCleaner(BaseCleaner):
 
 
 class StrictTextCleaner(TextCleaner):
-    """Text cleaner that also removes single-character words."""
+    """Text cleaner that also removes single-letter words.
+
+    A single-letter word is a standalone one-letter token, such as the
+    "a" in "a big dog" or the middle initial in "Juan D Cruz". Longer
+    tokens that merely contain one letter (like the email "a@x.com") and
+    single digits are kept. Extra spaces are always collapsed.
+    """
 
     def standardize_text(self, text):
         text = super().standardize_text(text)
@@ -185,8 +214,9 @@ class StrictTextCleaner(TextCleaner):
         if pd.isna(text):
             return text
 
-        return re.sub(r"\b\w\b", "", text).strip()
-        if pd.isna(text):
-            return text
+        words = [
+            word for word in text.split()
+            if not (len(word) == 1 and word.isalpha())
+        ]
+        return " ".join(words)
 
-        return re.sub(r"\b\w\b", "", text).strip()
