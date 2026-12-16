@@ -56,7 +56,7 @@ TextCleaner ◆── contains one CleaningConfig
 
 ## Install
 
-From PyPI (once published):
+From PyPI:
 
 ```bash
 pip install tidyclean
