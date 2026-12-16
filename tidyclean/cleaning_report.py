@@ -1,4 +1,4 @@
-"""Summary report of everything the TidyData cleaners changed."""
+"""Summary report of everything the TidyClean cleaners changed."""
 
 import pandas as pd
 
@@ -231,7 +231,7 @@ class CleaningReport:
         Returns:
             str: Before/after numbers followed by every change.
         """
-        lines = ["=" * 55, f" TidyData Cleaning Report: {self._dataset_name}", "=" * 55]
+        lines = ["=" * 55, f" TidyClean Cleaning Report: {self._dataset_name}", "=" * 55]
 
         for label, snap in (("Before", self._before), ("After ", self._after)):
             if snap:
@@ -306,3 +306,4 @@ class CleaningReport:
         merged._before = self._before or other._before
         merged._after = other._after or self._after
         return merged
+
