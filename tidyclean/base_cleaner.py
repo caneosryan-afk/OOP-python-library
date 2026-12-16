@@ -1,10 +1,10 @@
-"""Base class for all TidyData cleaners."""
+"""Base class for TidyClean"""
 
 import pandas as pd
 
 
 class BaseCleaner:
-    """Parent class for all cleaners in TidyData.
+    """Parent class for all cleaners in TidyClean.
 
     It loads a dataset, keeps it private, and keeps a log of changes.
     Child classes (NumericCleaner, TextCleaner) inherit from this class
