@@ -176,6 +176,37 @@ OOP-python-library/
     ├── test_report.py
     └── test_pipeline.py
 ```
+ ## UML Class Diagram.
+TidyClean
+│
+├── BaseCleaner (Parent Class)
+│   │
+│   ├── RowFilter
+│   │   └── clean()
+│   │
+│   ├── NumericCleaner
+│   │   ├── clean()
+│   │   ├── fill_missing()
+│   │   └── detect_outliers()
+│   │
+│   └── TextCleaner
+│       ├── clean()
+│       ├── standardize_text()
+│       ├── remove_duplicates()
+│       │
+│       └── StrictTextCleaner
+│           └── standardize_text()
+│
+├── CleaningConfig
+│   ├── value_maps
+│   ├── remove_punctuation
+│   └── remove_digits
+│
+└── CleaningReport
+    ├── snapshot_before()
+    ├── add_cleaner()
+    ├── snapshot_after()
+    └── __add__()
 
 ---
 
