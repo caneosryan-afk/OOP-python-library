@@ -177,6 +177,7 @@ OOP-python-library/
     └── test_pipeline.py
 ```
  ## UML Class Diagram.
+```
 TidyClean
 │
 ├── BaseCleaner (Parent Class)
@@ -207,7 +208,7 @@ TidyClean
     ├── add_cleaner()
     ├── snapshot_after()
     └── __add__()
-
+```
 ---
 
 ## Group Members and Tasks
